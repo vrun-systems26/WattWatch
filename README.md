@@ -1,63 +1,72 @@
-# WattWatch — Embedded Systems Project
+# WattWatch
 
-A clip-on, non-invasive current-sensing PCB that alerts you when an appliance
-is still drawing power and the room has been empty too long.
+**A non-invasive current-sensing device that detects when an appliance has been left on in an empty room.**
 
-## Submission checklist (track requires 4 files)
+WattWatch clips onto the outside of an appliance's power cord — no mains wiring is ever cut or exposed — and continuously cross-references how much current the appliance is drawing against whether anyone is actually in the room. If a device is still on and the room has been empty for several minutes, it raises a local alarm and pushes a notification to the owner's phone.
 
-- [x] **File directory** — this repo. Contains schematic diagram + full net
-      list (`schematic/`), so it can be rebuilt in KiCad.
-- [x] **Firmware** — [`firmware/wattwatch.ino`](firmware/wattwatch.ino), plus
-      a ready-to-run Wokwi simulation (`firmware/diagram.json` + `wokwi.toml`)
-      standing in for the physical current-clamp signal with a potentiometer.
-- [ ] **Demo video** — script is ready at
-      [`docs/demo_video_script.md`](docs/demo_video_script.md); still needs
-      to be recorded (Wokwi simulation walkthrough).
-- [x] **Tech report** — [`docs/tech_report.md`](docs/tech_report.md): problem,
-      circuit design math, firmware architecture, power budget,
-      sustainability/scalability, safety.
+## The problem
 
-## Repo layout
+Leaving an iron, space heater, hot plate, or hair styling tool running after leaving a room is one of the most common preventable causes of house fires, and a routine source of "did I turn that off?" anxiety. Most existing solutions require replacing the outlet or the appliance itself with a proprietary smart-plug system tied to a single vendor's app. WattWatch instead senses current non-invasively on the existing cord, so it works with any appliance already in the home.
+
+## How it works
+
+```
+[Current clamp] --analog--> [Signal conditioning] --ADC--> [Microcontroller] --> [Local alarm: LED + buzzer]
+[Motion sensor] --digital-----------------------------------------^--------> [Status display]
+                                                                   `--------> [WiFi push notification]
+```
+
+1. A split-core current transformer clamps around one conductor of the appliance's power cord and induces a small AC signal proportional to the current flowing through it.
+2. An analog front end (burden resistor + bias network) converts that signal into a voltage the microcontroller's ADC can read, centered so the full AC swing stays within range.
+3. The microcontroller samples the signal at several kilohertz, computes true RMS current, and reads a passive infrared sensor for room occupancy.
+4. A state machine combines both signals:
+   - **Idle** — appliance off.
+   - **Active / occupied** — appliance on, someone's in the room.
+   - **Active / unoccupied** — appliance on, room has been empty for a couple of minutes.
+   - **Alarm** — appliance has stayed on and unoccupied past the alert threshold: local buzzer and LED activate, and a single push notification is sent over WiFi.
+5. A mute button silences the local alarm temporarily without disabling monitoring, so it re-arms automatically rather than staying silenced indefinitely.
+
+Full circuit design reasoning, including the burden resistor sizing math and ADC bias network, is in [`docs/tech_report.md`](docs/tech_report.md).
+
+## Features
+
+- **Non-invasive sensing** — no mains conductor ever touches the PCB.
+- **Occupancy-aware** — avoids false alarms from someone briefly stepping out of the room.
+- **Works with any plug-in appliance** — not locked to a specific brand or product.
+- **Local + remote alerting** — audible/visual alarm on the device itself, plus a phone push notification.
+- **Battery powered** — rechargeable over USB-C, so it can sit anywhere near an outlet.
+- **Configurable thresholds** — current, occupancy grace period, and alarm delay are all adjustable in firmware to suit different appliances.
+
+## Hardware
+
+Built around an ESP32 (WiFi-capable microcontroller), a non-invasive AC current clamp (SCT-013-000), a PIR motion sensor, an OLED status display, and a LiPo battery with USB-C charging. Full parts list and design rationale: [`docs/BOM.md`](docs/BOM.md).
+
+## Firmware
+
+The firmware samples the current-sensing ADC channel, computes RMS current, runs the occupancy/alarm state machine, drives the local alarm outputs, and sends a WiFi push notification via [ntfy.sh](https://ntfy.sh) when the alarm condition is met. Source: [`firmware/wattwatch.ino`](firmware/wattwatch.ino).
+
+A ready-to-run circuit simulation is included for [Wokwi](https://wokwi.com) (`firmware/diagram.json` + `firmware/wokwi.toml`), which stands in a potentiometer for the current-clamp's conditioned analog signal to demonstrate the full state machine without physical hardware.
+
+## Repository structure
 
 ```
 WattWatch/
 ├── README.md
 ├── docs/
-│   ├── BOM.md                 full parts list with reasoning
-│   ├── tech_report.md         required tech report
-│   └── demo_video_script.md   script/storyboard for the required demo video
+│   ├── BOM.md            parts list and component selection rationale
+│   └── tech_report.md    circuit design, firmware architecture, power budget, safety
 ├── schematic/
-│   ├── connections.md         full net-by-net wiring reference (build this in KiCad)
-│   └── block_diagram.svg      system-level visual overview
+│   ├── connections.md    full net-by-net wiring reference
+│   └── block_diagram.svg system-level architecture diagram
 └── firmware/
-    ├── wattwatch.ino          ESP32 firmware
-    ├── diagram.json           Wokwi simulation layout
-    └── wokwi.toml             Wokwi project config
+    ├── wattwatch.ino     ESP32 firmware
+    ├── diagram.json      Wokwi simulation layout
+    └── wokwi.toml        Wokwi project configuration
 ```
 
-## What's left before you submit (~1 day)
+## Future work
 
-1. **Record the demo video** — follow `docs/demo_video_script.md`. Fastest
-   path: paste `wattwatch.ino` + `diagram.json` into a new project at
-   wokwi.com, screen-record it running.
-2. **(Recommended, not blocking) Build the actual KiCad schematic** — open
-   KiCad, new project, place the symbols from `docs/BOM.md` and wire them per
-   `schematic/connections.md`, run DRC. If you're tight on time, the SVG block
-   diagram + connections doc already satisfies "schematics of your circuit"
-   for the file-directory requirement, but a real KiCad `.kicad_sch`/PCB adds
-   polish for the Innovation/Execution judging criteria. Ask and I'll walk
-   through it symbol-by-symbol with you.
-3. **Fill in real WiFi credentials / ntfy.sh topic** in `wattwatch.ino` before
-   simulating, or just leave placeholders and mention in the video that it's
-   configurable (either is fine for a hackathon demo).
-4. **Push to GitHub** and include the repo link in your submission along
-   with the video and tech report.
-
-## Design summary
-
-CT1 (SCT-013-000 clamp) senses appliance current non-invasively → signal
-conditioning biases it into the ESP32's ADC range → firmware computes true
-RMS current and cross-references it against a PIR motion sensor → a state
-machine (idle / active+occupied / active+unoccupied / alarm) drives a local
-buzzer + RGB LED and a WiFi push notification. Full reasoning in
-[`docs/tech_report.md`](docs/tech_report.md).
+- Deep-sleep duty cycling to extend battery life beyond continuous active sampling.
+- Populate the optional op-amp front end for improved accuracy on low-current devices (phone chargers, LED lamps).
+- Local web dashboard as an alternative to relying solely on push notifications.
+- Multi-channel version supporting several current clamps on a single board, for monitoring multiple appliances from one unit.
