@@ -39,10 +39,10 @@ design meant to be replicated by other students.
 
 **Burden resistor sizing (R1 = 62Ω):**
 The CT's secondary current is converted to a voltage by a burden resistor
-across its output leads. We size it so the expected current range stays
+across its output leads, sized so the expected current range stays
 within the ESP32 ADC's 0–3.3V window without clipping:
 
-- Peak secondary voltage we can tolerate before clipping: 1.65V (half of 3.3V,
+- Peak secondary voltage tolerable before clipping: 1.65V (half of 3.3V,
   since the signal is biased to swing around VCC/2)
 - Max linear secondary current: 1.65V / 62Ω ≈ 26.6 mA (peak) → 18.8 mA (RMS)
 - Max primary current before clipping: 18.8 mA × 2000 ≈ **37.6 A RMS**
