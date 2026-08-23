@@ -43,7 +43,7 @@ Built around an ESP32 (WiFi-capable microcontroller), a non-invasive AC current 
 
 ## Firmware
 
-The firmware samples the current-sensing ADC channel, computes RMS current, runs the occupancy/alarm state machine, drives the local alarm outputs, and sends a WiFi push notification via [ntfy.sh](https://ntfy.sh) when the alarm condition is met. Source: [`firmware/wattwatch/wattwatch.ino`](firmware/wattwatch/wattwatch.ino) (an Arduino-IDE-ready sketch folder).
+The firmware samples the current-sensing ADC channel, computes RMS current, runs the occupancy/alarm state machine, drives the local alarm outputs, and sends a WiFi push notification via [ntfy.sh](https://ntfy.sh) when the alarm condition is met. Source: [`firmware/wattwatch/wattwatch.ino`](firmware/wattwatch/wattwatch.ino) (an Arduino-IDE-ready sketch folder). The full algorithm is diagrammed in [`docs/firmware_flowchart.svg`](docs/firmware_flowchart.svg).
 
 A ready-to-run circuit simulation is included for [Wokwi](https://wokwi.com) (`firmware/wattwatch/diagram.json` + `firmware/wattwatch/wokwi.toml`, alongside the sketch), which stands in a potentiometer for the current-clamp's conditioned analog signal to demonstrate the full state machine without physical hardware.
 
@@ -53,8 +53,9 @@ A ready-to-run circuit simulation is included for [Wokwi](https://wokwi.com) (`f
 WattWatch/
 ├── README.md
 ├── docs/
-│   ├── BOM.md            parts list and component selection rationale
-│   └── tech_report.md    circuit design, firmware architecture, power budget, safety
+│   ├── BOM.md               parts list and component selection rationale
+│   ├── tech_report.md       circuit design, firmware architecture, power budget, safety
+│   └── firmware_flowchart.svg  algorithm flowchart for the firmware state machine
 ├── schematic/
 │   ├── connections.md    full net-by-net wiring reference
 │   └── block_diagram.svg system-level architecture diagram

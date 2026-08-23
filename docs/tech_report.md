@@ -66,6 +66,9 @@ low-current sensitivity — a reasonable tradeoff for a first build.
 
 ## 4. Firmware Architecture
 
+The full control-flow algorithm is diagrammed in
+[`firmware_flowchart.svg`](firmware_flowchart.svg).
+
 The firmware (`firmware/wattwatch/wattwatch.ino`) samples the ADC at ~300 points per
 read (a few kHz effective rate, enough to characterize a 60Hz waveform),
 computes true RMS around the measured DC bias, then converts that back
