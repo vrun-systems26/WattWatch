@@ -27,7 +27,7 @@ out of frame briefly.
 
 Full pin-level wiring is in [`schematic/connections.md`](../schematic/connections.md);
 full parts list in [`docs/BOM.md`](BOM.md); firmware in
-[`firmware/wattwatch.ino`](../firmware/wattwatch.ino).
+[`firmware/wattwatch/wattwatch.ino`](../firmware/wattwatch/wattwatch.ino).
 
 ## 3. Current-Sensing Front End (Circuit Design)
 
@@ -66,7 +66,7 @@ low-current sensitivity — a reasonable tradeoff for a first build.
 
 ## 4. Firmware Architecture
 
-The firmware (`firmware/wattwatch.ino`) samples the ADC at ~300 points per
+The firmware (`firmware/wattwatch/wattwatch.ino`) samples the ADC at ~300 points per
 read (a few kHz effective rate, enough to characterize a 60Hz waveform),
 computes true RMS around the measured DC bias, then converts that back
 through the burden resistor and CT ratio into amps.

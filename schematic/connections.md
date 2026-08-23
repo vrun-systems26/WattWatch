@@ -4,7 +4,7 @@ This document is the net-by-net reference the schematic was built from. The
 authoritative, ERC-clean schematic itself lives in
 [`kicad/WattWatch.kicad_sch`](../kicad/WattWatch.kicad_sch) — open that in
 KiCad for the real, wired circuit. Net names below match both the firmware
-(`firmware/wattwatch.ino`) and the KiCad project.
+(`firmware/wattwatch/wattwatch.ino`) and the KiCad project.
 
 ## Power rail
 - `BATT1 (+)` → `TP4056 BAT+` ; `BATT1 (-)` → `TP4056 BAT-`

@@ -43,9 +43,9 @@ Built around an ESP32 (WiFi-capable microcontroller), a non-invasive AC current 
 
 ## Firmware
 
-The firmware samples the current-sensing ADC channel, computes RMS current, runs the occupancy/alarm state machine, drives the local alarm outputs, and sends a WiFi push notification via [ntfy.sh](https://ntfy.sh) when the alarm condition is met. Source: [`firmware/wattwatch.ino`](firmware/wattwatch.ino).
+The firmware samples the current-sensing ADC channel, computes RMS current, runs the occupancy/alarm state machine, drives the local alarm outputs, and sends a WiFi push notification via [ntfy.sh](https://ntfy.sh) when the alarm condition is met. Source: [`firmware/wattwatch/wattwatch.ino`](firmware/wattwatch/wattwatch.ino) (an Arduino-IDE-ready sketch folder).
 
-A ready-to-run circuit simulation is included for [Wokwi](https://wokwi.com) (`firmware/diagram.json` + `firmware/wokwi.toml`), which stands in a potentiometer for the current-clamp's conditioned analog signal to demonstrate the full state machine without physical hardware.
+A ready-to-run circuit simulation is included for [Wokwi](https://wokwi.com) (`firmware/wattwatch/diagram.json` + `firmware/wattwatch/wokwi.toml`, alongside the sketch), which stands in a potentiometer for the current-clamp's conditioned analog signal to demonstrate the full state machine without physical hardware.
 
 ## Repository structure
 
@@ -59,17 +59,26 @@ WattWatch/
 │   ├── connections.md    full net-by-net wiring reference
 │   └── block_diagram.svg system-level architecture diagram
 ├── firmware/
-│   ├── wattwatch.ino     ESP32 firmware
-│   ├── diagram.json      Wokwi simulation layout
-│   └── wokwi.toml        Wokwi project configuration
+│   └── wattwatch/
+│       ├── wattwatch.ino ESP32 firmware (Arduino IDE sketch folder)
+│       ├── diagram.json  Wokwi simulation layout
+│       └── wokwi.toml    Wokwi project configuration
 └── kicad/
-    ├── WattWatch.kicad_pro  KiCad project file
-    └── WattWatch.kicad_sch  Full schematic (ERC-clean)
+    ├── WattWatch.kicad_pro     KiCad project file
+    ├── WattWatch.kicad_sch     Full schematic (ERC-clean)
+    ├── WattWatch.kicad_pcb     PCB: real footprints placed, fully netlisted, DRC-clean
+    ├── WattWatch_schematic.pdf Rendered schematic
+    ├── WattWatch_pcb_layout.pdf Rendered PCB placement + ratsnest
+    └── WattWatch_3d.png        3D render of the placed board
 ```
 
 ## Schematic
 
 The full circuit is captured as a real KiCad project in [`kicad/`](kicad/) — every part, net, and pin connection matches [`schematic/connections.md`](schematic/connections.md), built with the actual ESP32-WROOM-32 symbol (real GPIO pin names, not a generic placeholder) and passes KiCad's Electrical Rules Check clean, aside from a few expected notes for intentionally-unused microcontroller pins. Open `kicad/WattWatch.kicad_pro` in KiCad to view or extend it.
+
+## PCB
+
+`kicad/WattWatch.kicad_pcb` places every part with its real footprint (including the actual ESP32-WROOM-32 module footprint and 3D model) and carries the complete, correct net list from the schematic — it passes KiCad's Design Rules Check clean. Copper routing is intentionally left undrawn: at this pin density, reliable trace routing needs real obstacle-avoiding pathfinding, which is a job for KiCad's interactive router (or an autorouter plugin) rather than a fixed script — so the board opens with an accurate ratsnest ready to route, not routing that only looks correct. Component placement also mirrors the schematic's spacious layout rather than a compacted final board size, which is a normal next pass once routing begins.
 
 ## Future work
 
