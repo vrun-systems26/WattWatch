@@ -58,11 +58,18 @@ WattWatch/
 ├── schematic/
 │   ├── connections.md    full net-by-net wiring reference
 │   └── block_diagram.svg system-level architecture diagram
-└── firmware/
-    ├── wattwatch.ino     ESP32 firmware
-    ├── diagram.json      Wokwi simulation layout
-    └── wokwi.toml        Wokwi project configuration
+├── firmware/
+│   ├── wattwatch.ino     ESP32 firmware
+│   ├── diagram.json      Wokwi simulation layout
+│   └── wokwi.toml        Wokwi project configuration
+└── kicad/
+    ├── WattWatch.kicad_pro  KiCad project file
+    └── WattWatch.kicad_sch  Full schematic (ERC-clean)
 ```
+
+## Schematic
+
+The full circuit is captured as a real KiCad project in [`kicad/`](kicad/) — every part, net, and pin connection matches [`schematic/connections.md`](schematic/connections.md), built with the actual ESP32-WROOM-32 symbol (real GPIO pin names, not a generic placeholder) and passes KiCad's Electrical Rules Check clean, aside from a few expected notes for intentionally-unused microcontroller pins. Open `kicad/WattWatch.kicad_pro` in KiCad to view or extend it.
 
 ## Future work
 

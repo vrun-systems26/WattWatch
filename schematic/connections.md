@@ -1,7 +1,10 @@
 # WattWatch — Schematic / Connection Reference
 
-Use this as the wiring reference when building the schematic in KiCad. Net names
-match what the firmware expects (see `firmware/wattwatch.ino`).
+This document is the net-by-net reference the schematic was built from. The
+authoritative, ERC-clean schematic itself lives in
+[`kicad/WattWatch.kicad_sch`](../kicad/WattWatch.kicad_sch) — open that in
+KiCad for the real, wired circuit. Net names below match both the firmware
+(`firmware/wattwatch.ino`) and the KiCad project.
 
 ## Power rail
 - `BATT1 (+)` → `TP4056 BAT+` ; `BATT1 (-)` → `TP4056 BAT-`
@@ -44,7 +47,7 @@ match what the firmware expects (see `firmware/wattwatch.ino`).
 | OLED SCL | GPIO22 | SSD1306 SCL |
 
 ## Buzzer driver stage
-- `GPIO25` → 1kΩ resistor → `Q1 base`
+- `GPIO25` → `R9` (1kΩ) → `Q1 base`
 - `Q1 collector` → `BUZ1 (-)` ; `BUZ1 (+)` → **3V3**
 - `Q1 emitter` → `GND`
 (Standard low-side NPN switch — GPIO can't source enough current for the piezo directly.)
@@ -57,11 +60,22 @@ match what the firmware expects (see `firmware/wattwatch.ino`).
 - `VCC` → 3V3, `GND` → GND, `SDA` → GPIO21, `SCL` → GPIO22
 - Add 4.7kΩ pull-ups on SDA/SCL to 3V3 if your module doesn't already have them onboard (most breakout boards do).
 
+## EN pull-up
+- `U1 EN` → `R8` (10kΩ) → `3V3`. Required for the bare WROOM-32 module to boot;
+  a devkit board provides this on-board, but this design uses the raw module.
+
 ## Layout / DRC notes for the PCB pass
 - Keep the CT1 signal trace (CT_A → GPIO34) short and away from the buzzer driver
   and any switching regulator traces — it's a low-level analog signal, susceptible
   to noise pickup.
 - Route a solid ground pour/plane; tie all GND references to it.
-- Keep decoupling caps (C2, C3) within ~5mm of their IC's VCC pin.
+- Keep decoupling caps (C2) within ~5mm of their IC's VCC pin.
 - Run DRC after placing the antenna keep-out zone if using a WROOM module footprint
   (no copper/ground pour under the module's PCB antenna area).
+
+## KiCad ERC notes
+`kicad/WattWatch.kicad_sch` passes ERC clean except for expected, benign warnings:
+unused ESP32 GPIO/SPI-flash pins (not needed by this design, left unconnected on
+purpose) and two "power pin not driven" notes on the +3V3/GND nets, which occur
+because U3 (TP4056) and U4 (AMS1117) are represented as generic labeled connectors
+rather than symbols with true power-output pin types — cosmetic, not a wiring bug.
